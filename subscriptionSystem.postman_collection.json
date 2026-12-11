@@ -194,7 +194,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "1|s3GqpyQbwEhFiF4tuePhLuJomrv7xRYmyynu4Rnmd841c540",
+        "value": "{{token}}",
         "type": "string"
       }
     ]
