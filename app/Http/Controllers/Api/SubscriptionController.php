@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -20,7 +21,7 @@ class SubscriptionController extends Controller
     ) {
     }
 
-    // add Subscribe user to a plan/
+    // Subscribe user to a plan
     public function subscribe(SubscribeRequest $request)
     {
         $data = $request->validated();
@@ -48,12 +49,19 @@ class SubscriptionController extends Controller
         if (! $subscription) {
             return $this->notFoundResponse('Subscription not found');
         }
-        if ($data['success']) {
-            $this->service->handlePaymentSuccess($subscription);
-        } else {
-            $this->service->handlePaymentFailure($subscription);
+
+        if ($subscription->user_id !== $request->user()->id) {
+            return $this->apiResponseError(null, 'Unauthorized access to subscription', 403);
         }
 
-        return $this->apiResponse(null, 'Payment success');
+        if ($data['success']) {
+            $this->service->handlePaymentSuccess($subscription);
+
+            return $this->apiResponse($subscription->fresh(), 'Payment succeeded');
+        }
+
+        $this->service->handlePaymentFailure($subscription);
+
+        return $this->apiResponse($subscription->fresh(), 'Payment failed; subscription moved to grace period');
     }
 }
